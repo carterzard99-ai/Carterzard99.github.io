@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carter's Arcade Hub</title>
+  <style>
+    :root {
+      --bg: #11111b;
+      --surface: #1e1e2e;
+      --card: #28283d;
+      --accent: #89b4fa;
+      --green: #a6e3a1;
+      --red: #f38ba8;
+      --text: #cdd6f4;
+      --subtext: #a6adc8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    /* Top Navigation Menu */
+    nav {
+      background-color: var(--surface);
+      padding: 16px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #313244;
+    }
+    .logo {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+      cursor: pointer;
+    }
+    .nav-links button {
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      margin-left: 20px;
+      cursor: pointer;
+      padding: 6px 12px;
+      border-radius: 6px;
+    }
+    .nav-links button:hover {
+      background-color: var(--card);
+      color: var(--accent);
+    }
+    /* Main Container */
+    main {
+      flex: 1;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 32px 20px;
+    }
+    /* Game Grid Menu */
+    .header-text { margin-bottom: 24px; }
+    .header-text h1 { font-size: 28px; margin-bottom: 6px; }
+    .header-text p { color: var(--subtext); }
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+    .game-card {
+      background-color: var(--surface);
+      border: 1px solid #313244;
+      border-radius: 12px;
+      padding: 20px;
+      transition: transform 0.15s, border-color 0.15s;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .game-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+    }
+    .game-icon {
+      font-size: 36px;
+      margin-bottom: 12px;
+    }
+    .game-card h3 { margin-bottom: 8px; font-size: 18px; }
+    .game-card p { color: var(--subtext); font-size: 14px; margin-bottom: 16px; line-height: 1.4; }
+    .play-btn {
+      background-color: var(--accent);
+      color: #11111b;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+    /* Active Game View */
+    #game-view {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+    .game-topbar {
+      width: 100%;
+      max-width: 600px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .back-btn {
+      background-color: var(--card);
+      color: var(--text);
+      border: 1px solid #45475a;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .back-btn:hover { border-color: var(--accent); }
+    canvas {
+      background-color: #181825;
+      border: 2px solid var(--accent);
+      border-radius: 10px;
+      max-width: 100%;
+    }
+    .controls-hint {
+      margin-top: 12px;
+      color: var(--subtext);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="logo" onclick="showMenu()">🕹️ CARTER'S ARCADE</div>
+    <div class="nav-links">
+      <button onclick="showMenu()">All Games</button>
+      <button onclick="startGame('jumper')">Block Jumper</button>
+      <button onclick="startGame('snake')">Neon Snake</button>
+      <button onclick="startGame('clicker')">Speed Clicker</button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- MAIN MENU SCREEN -->
+    <div id="menu-view">
+      <div class="header-text">
+        <h1>Game Library</h1>
+        <p>Select a browser game below to play instantly.</p>
+      </div>
+
+      <div class="game-grid">
+        <div class="game-card" onclick="startGame('jumper')">
+          <div>
+            <div class="game-icon">🟩</div>
+            <h3>Block Jumper</h3>
+            <p>Leap over incoming obstacles as speed increases. How high can you score?</p>
+          </div>
+          <button class="play-btn">Play Now</button>
+        </div>
+
+        <div class="game-card" onclick="startGame('snake')">
+          <div>
+            <div class="game-icon">🐍</div>
+            <h3>Neon Snake</h3>
+            <p>Collect glowing energy orbs to grow longer without hitting the walls or yourself.</p>
+          </div>
+          <button class="play-btn">Play Now</button>
+        </div>
+
+        <div class="game-card" onclick="startGame('clicker')">
+          <div>
+            <div class="game-icon">⚡</div>
+            <h3>Target Reflex</h3>
+            <p>Click the appearing targets as fast as possible before the 15-second timer runs out.</p>
+          </div>
+          <button class="play-btn">Play Now</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAMEPLAY SCREEN -->
+    <div id="game-view">
+      <div class="game-topbar">
+        <button class="back-btn" onclick="showMenu()">← Back to Menu</button>
+        <h2 id="active-game-title">Game Title</h2>
+        <span id="score-display" style="font-weight: bold; color: var(--green);">Score: 0</span>
+      </div>
+      <canvas id="gameCanvas" width="600" height="350"></canvas>
+      <div class="controls-hint" id="controls-text">Controls info</div>
+    </div>
+  </main>
+
+  <script>
+    const menuView = document.getElementById('menu-view');
+    const gameView = document.getElementById('game-view');
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const titleEl = document.getElementById('active-game-title');
+    const scoreEl = document.getElementById('score-display');
+    const controlsEl = document.getElementById('controls-text');
+
+    let activeLoop = null;
+    let activeInterval = null;
+    let currentGame = '';
+
+    function stopAllGames() {
+      if (activeLoop) cancelAnimationFrame(activeLoop);
+      if (activeInterval) clearInterval(activeInterval);
+      activeLoop = null;
+      activeInterval = null;
+      window.onkeydown = null;
+      canvas.onmousedown = null;
+    }
+
+    function showMenu() {
+      stopAllGames();
+      currentGame = '';
+      gameView.style.display = 'none';
+      menuView.style.display = 'block';
+    }
+
+    function startGame(game) {
+      stopAllGames();
+      currentGame = game;
+      menuView.style.display = 'none';
+      gameView.style.display = 'flex';
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (game === 'jumper') initJumper();
+      if (game === 'snake') initSnake();
+      if (game === 'clicker') initClicker();
+    }
+
+    // --- GAME 1: BLOCK JUMPER ---
+    function initJumper() {
+      titleEl.textContent = 'Block Jumper';
+      controlsEl.textContent = 'Press SPACEBAR or CLICK to jump';
+      let score = 0, speed = 5, gameOver = false;
+      const player = { x: 60, y: 280, w: 30, h: 30, dy: 0, grav: 0.6, jump: -11.5, grounded: true };
+      const obs = { x: canvas.width, y: 280, w: 22, h: 30 };
+
+      function jump() {
+        if (gameOver) { initJumper(); return; }
+        if (player.grounded) { player.dy = player.jump; player.grounded = false; }
+      }
+      window.onkeydown = (e) => { if (e.code === 'Space') { e.preventDefault(); jump(); } };
+      canvas.onmousedown = jump;
+
+      function loop() {
+        if (currentGame !== 'jumper') return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = '#45475a';
+        ctx.beginPath(); ctx.moveTo(0, 310); ctx.lineTo(canvas.width, 310); ctx.stroke();
+
+        player.y += player.dy;
+        if (player.y + player.h < 310) player.dy += player.grav;
+        else { player.y = 310 - player.h; player.dy = 0; player.grounded = true; }
+
+        ctx.fillStyle = '#a6e3a1';
+        ctx.fillRect(player.x, player.y, player.w, player.h);
+
+        obs.x -= speed;
+        if (obs.x + obs.w < 0) {
+          obs.x = canvas.width + Math.random() * 180;
+          score++;
+          speed += 0.25;
+        }
+        ctx.fillStyle = '#f38ba8';
+        ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+        scoreEl.textContent = 'Score: ' + score;
+
+        if (player.x < obs.x + obs.w && player.x + player.w > obs.x && player.y < obs.y + obs.h && player.y + player.h > obs.y) {
+          gameOver = true;
+          ctx.fillStyle = '#cdd6f4';
+          ctx.font = 'bold 24px sans-serif';
+          ctx.fillText('Game Over! Click or Space to Restart', 100, 160);
+          return;
+        }
+        activeLoop = requestAnimationFrame(loop);
+      }
+      loop();
+    }
+
+    // --- GAME 2: NEON SNAKE ---
+    function initSnake() {
+      titleEl.textContent = 'Neon Snake';
+      controlsEl.textContent = 'Use ARROW KEYS or WASD to steer';
+      const grid = 20;
+      let snake = [{ x: 160, y: 160 }, { x: 140, y: 160 }];
+      let dx = grid, dy = 0, score = 0;
+      let food = { x: 300, y: 160 };
+
+      window.onkeydown = (e) => {
+        if ((e.key === 'ArrowUp' || e.key === 'w') && dy === 0) { dx = 0; dy = -grid; }
+        if ((e.key === 'ArrowDown' || e.key === 's') && dy === 0) { dx = 0; dy = grid; }
+        if ((e.key === 'ArrowLeft' || e.key === 'a') && dx === 0) { dx = -grid; dy = 0; }
+        if ((e.key === 'ArrowRight' || e.key === 'd') && dx === 0) { dx = grid; dy = 0; }
+      };
+
+      activeInterval = setInterval(() => {
+        if (currentGame !== 'snake') return;
+        const head = { x: snake[0].x + dx, y: snake[0].y + dy };
+
+        if (head.x < 0 || head.x >= canvas.width || head.y < 0 || head.y >= canvas.height || snake.some(s => s.x === head.x && s.y === head.y)) {
+          clearInterval(activeInterval);
+          ctx.fillStyle = '#cdd6f4';
