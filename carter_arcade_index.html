@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080b12">
+  <title>Carter Arcade — Play Something Fun</title>
+  <style>
+    :root {
+      --bg: #080b12;
+      --panel: #121722;
+      --line: rgba(255,255,255,.12);
+      --text: #f7f9ff;
+      --muted: #a6afbf;
+      --cyan: #08e3ed;
+      --purple: #a16cff;
+      --green: #8df35b;
+      --shadow: 0 18px 50px rgba(0,0,0,.35);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 50% -15%, rgba(40, 73, 105, .25), transparent 48%),
+        radial-gradient(circle at 8% 30%, rgba(52, 36, 95, .13), transparent 28rem),
+        radial-gradient(circle at 95% 65%, rgba(0, 190, 210, .08), transparent 26rem),
+        var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: .7;
+      background-image:
+        radial-gradient(2px 2px at 8% 13%, #fff 98%, transparent),
+        radial-gradient(2px 2px at 17% 34%, #b9d6ff 98%, transparent),
+        radial-gradient(3px 3px at 31% 8%, #fff 98%, transparent),
+        radial-gradient(2px 2px at 46% 22%, #fff 98%, transparent),
+        radial-gradient(3px 3px at 59% 7%, #d8eaff 98%, transparent),
+        radial-gradient(2px 2px at 74% 29%, #fff 98%, transparent),
+        radial-gradient(2px 2px at 88% 15%, #d8eaff 98%, transparent),
+        radial-gradient(2px 2px at 94% 57%, #fff 98%, transparent),
+        radial-gradient(2px 2px at 23% 74%, #d8eaff 98%, transparent),
+        radial-gradient(2px 2px at 66% 83%, #fff 98%, transparent);
+      background-size: 490px 390px;
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, a:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 3px;
+    }
+
+    .page { width: min(1740px, 100%); margin: 0 auto; padding: 34px clamp(16px, 2.1vw, 36px) 55px; }
+    .masthead { text-align: center; padding: 10px 0 0; }
+    .brand-title {
+      margin: 0;
+      display: inline-block;
+      color: #f8f9ff;
+      font-size: clamp(37px, 5.3vw, 76px);
+      line-height: 1;
+      font-weight: 950;
+      letter-spacing: .055em;
+      text-transform: uppercase;
+      text-shadow: 0 0 25px rgba(255,255,255,.18), 0 4px 0 rgba(0,0,0,.3);
+    }
+    .brand-title .brand-c { color: var(--cyan); }
+    .tagline {
+      margin: 17px 0 26px;
+      color: var(--cyan);
+      font-size: clamp(12px, 1.4vw, 19px);
+      font-weight: 900;
+      letter-spacing: .19em;
+      text-transform: uppercase;
+      text-shadow: 0 0 16px rgba(8,227,237,.4);
+    }
+
+    .tabs { display: flex; justify-content: center; gap: 12px; margin: 0 auto 30px; }
+    .tab {
+      min-width: 145px;
+      border: 1px solid rgba(255,255,255,.09);
+      border-radius: 999px;
+      padding: 13px 25px;
+      color: #aeb5c1;
+      background: linear-gradient(180deg, #242831, #1b1f27);
+      font-size: 13px;
+      font-weight: 950;
+      letter-spacing: .04em;
+      transition: .18s ease;
+    }
+    .tab:hover { color: white; transform: translateY(-2px); }
+    .tab.active {
+      color: #041317;
+      border-color: transparent;
+      background: var(--cyan);
+      box-shadow: 0 0 25px rgba(8,227,237,.33), 0 5px 15px rgba(0,0,0,.22);
+    }
+
+    .search-area { width: min(600px, 100%); margin: 0 auto 20px; position: relative; }
+    .search-icon {
+      position: absolute; left: 20px; top: 50%; transform: translateY(-50%);
+      color: #8490a3; font-size: 22px; pointer-events: none;
+    }
+    #search {
+      width: 100%;
+      height: 62px;
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 999px;
+      padding: 0 24px 0 55px;
+      color: #fff;
+      outline: none;
+      background: rgba(3,5,9,.82);
+      box-shadow: 0 10px 30px rgba(0,0,0,.25), inset 0 1px 2px rgba(255,255,255,.035);
+      font-size: 16px;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    #search::placeholder { color: #7f8795; }
+    #search:focus { border-color: rgba(8,227,237,.65); box-shadow: 0 0 0 4px rgba(8,227,237,.09), 0 10px 30px rgba(0,0,0,.25); }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 0 2px 17px;
+    }
+    .toolbar-left { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
+    .filter-chip {
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 999px;
+      padding: 8px 13px;
+      color: #aeb8c8;
+      background: rgba(22,27,38,.82);
+      font-size: 11px;
+      font-weight: 800;
+      transition: .16s ease;
+    }
+    .filter-chip:hover, .filter-chip.active {
+      color: #071317;
+      background: var(--cyan);
+      border-color: var(--cyan);
+    }
+    .game-count { color: #8f9bad; font-size: 12px; white-space: nowrap; }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 17px;
+    }
+    .game-card {
+      min-width: 0;
+      overflow: hidden;
+      position: relative;
+      isolation: isolate;
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 18px;
+      padding: 0;
+      color: #fff;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(28,33,45,.98), rgba(11,14,20,.99));
+      box-shadow: 0 8px 22px rgba(0,0,0,.25);
+      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+    }
+    .game-card:hover {
+      transform: translateY(-5px) scale(1.015);
+      border-color: rgba(8,227,237,.75);
+      box-shadow: 0 13px 30px rgba(0,0,0,.4), 0 0 19px rgba(8,227,237,.12);
+    }
+    .game-card:active { transform: translateY(-1px) scale(.99); }
+    .game-art {
+      position: relative;
+      display: grid;
+      place-items: center;
+      aspect-ratio: 1.58 / 1;
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        radial-gradient(circle at 23% 24%, rgba(255,255,255,.35), transparent 22%),
+        radial-gradient(circle at 79% 76%, rgba(255,255,255,.16), transparent 28%),
+        linear-gradient(135deg, var(--art-a, #146c9a), var(--art-b, #7144a5));
+    }
+    .game-art::before {
+      content: "";
+      position: absolute;
+      width: 72%;
+      height: 78%;
+      border: 1px solid rgba(255,255,255,.23);
+      border-radius: 25px;
+      transform: rotate(-18deg);
+      box-shadow: 0 0 0 13px rgba(255,255,255,.045), 0 0 38px rgba(0,0,0,.2);
+      z-index: -1;
+    }
+    .game-art::after {
+      content: "";
+      position: absolute;
+      inset: auto -15% -55% -15%;
+      height: 75%;
+      border-radius: 50%;
+      background: rgba(0,0,0,.18);
+      filter: blur(8px);
+      z-index: -1;
+    }
+    .game-emoji {
+      display: block;
+      font-size: clamp(42px, 4vw, 68px);
+      line-height: 1;
+      filter: drop-shadow(0 7px 7px rgba(0,0,0,.33));
+      transform: translateY(2px);
+      user-select: none;
+    }
+    .game-art img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .game-label {
+      position: absolute;
+      left: 9px;
+      top: 9px;
+      z-index: 2;
+      border: 1px solid rgba(255,255,255,.24);
+      border-radius: 999px;
+      padding: 5px 8px;
+      color: white;
+      background: rgba(0,0,0,.42);
+      backdrop-filter: blur(7px);
+      font-size: 9px;
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .favorite {
+      position: absolute;
+      right: 8px;
+      top: 8px;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 50%;
+      color: white;
+      background: rgba(0,0,0,.45);
+      font-size: 17px;
+      line-height: 1;
+    }
+    .favorite.saved { color: #ffe16b; }
+    .game-name {
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 7px 10px;
+      color: #f8f9fc;
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1.18;
+      text-shadow: 0 1px 2px #000;
+    }
+    .card-play {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      border: 0;
+      color: transparent;
+      background: transparent;
+    }
+    .game-card .favorite { z-index: 4; }
+    .game-card:focus-within { outline: 3px solid white; outline-offset: 3px; }
+
+    .empty {
+      grid-column: 1 / -1;
+      padding: 45px 20px;
+      border: 1px dashed rgba(255,255,255,.2);
+      border-radius: 18px;
+      color: #aab5c7;
+      text-align: center;
+      background: rgba(15,20,31,.7);
+    }
+    .movie-panel {
+      display: none;
+      max-width: 760px;
+      margin: 18px auto 0;
+      padding: 42px 24px;
+      border: 1px solid rgba(161,108,255,.35);
+      border-radius: 22px;
+      text-align: center;
+      background: linear-gradient(140deg, rgba(58,36,103,.3), rgba(18,22,34,.92));
+      box-shadow: var(--shadow);
+    }
+    .movie-panel.show { display: block; }
+    .movie-panel .movie-icon { font-size: 55px; }
+    .movie-panel h2 { margin: 12px 0 7px; font-size: 25px; }
+    .movie-panel p { max-width: 500px; margin: auto; color: #aeb8c8; line-height: 1.65; font-size: 14px; }
+    .movie-panel .movie-note { display: inline-block; margin-top: 18px; padding: 8px 12px; border: 1px solid rgba(161,108,255,.32); border-radius: 999px; color: #c7a9ff; font-size: 11px; font-weight: 800; }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 40px auto 0;
+      color: #7d8a9e;
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-align: center;
+    }
+    .footer strong { color: var(--cyan); }
+
+    .game-modal {
+      display: none;
+      position: fixed;
+      z-index: 20;
+      inset: 0;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(1,3,8,.91);
+      backdrop-filter: blur(10px);
+    }
+    .game-modal.open { display: flex; }
+    .game-window {
+      display: flex;
+      flex-direction: column;
+      width: min(1200px, 100%);
+      height: min(800px, 92vh);
+      overflow: hidden;
+      border: 1px solid rgba(8,227,237,.38);
+      border-radius: 17px;
+      background: #080c14;
+      box-shadow: 0 22px 90px rgba(0,0,0,.65);
+    }
+    .game-window-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 15px;
+      border-bottom: 1px solid rgba(255,255,255,.1);
+    }
+    .game-window-head strong { font-size: 14px; }
+    .game-window-head small { display: block; margin-top: 3px; color: #8d9aad; font-size: 10px; }
+    .window-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .window-button {
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 9px;
+      padding: 8px 11px;
+      color: white;
+      background: #1b2433;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .window-button.close { border-color: transparent; color: #10151d; background: var(--cyan); }
+    #gameFrame { flex: 1; width: 100%; min-height: 0; border: 0; background: #05080d; }
+    .game-help { padding: 8px 13px; color: #7f8ca0; border-top: 1px solid rgba(255,255,255,.08); font-size: 10px; }
+    .game-help code { color: #71e9f1; }
+
+    @media (max-width: 1250px) { .games-grid { grid-template-columns: repeat(5, minmax(0,1fr)); } }
+    @media (max-width: 1000px) { .games-grid { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; } }
+    @media (max-width: 720px) {
+      .page { padding-top: 28px; }
+      .games-grid { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+      .game-name { font-size: 12px; min-height: 48px; }
+      .toolbar { align-items: flex-start; flex-direction: column; }
+      .tab { min-width: 125px; }
+    }
+    @media (max-width: 520px) {
+      .games-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 11px; }
+      .brand-title { font-size: clamp(35px, 10vw, 52px); }
+      .tagline { margin-top: 12px; margin-bottom: 21px; font-size: 10px; }
+      .tabs { margin-bottom: 22px; }
+      .tab { min-width: 112px; padding: 11px 18px; }
+      #search { height: 54px; font-size: 14px; }
+      .game-emoji { font-size: 54px; }
+      .game-label { font-size: 8px; }
+      .game-modal { padding: 7px; }
+      .game-window { height: 96vh; }
+      .game-window-head { align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="masthead">
+      <h1 class="brand-title"><span class="brand-c">C</span>ARTER ARCADE</h1>
+      <p class="tagline">Games picked by Carter</p>
+
+      <div class="tabs" role="tablist" aria-label="Arcade sections">
+        <button class="tab active" id="gamesTab" role="tab" aria-selected="true">🎮 &nbsp; GAMES</button>
+        <button class="tab" id="moviesTab" role="tab" aria-selected="false">🎬 &nbsp; MOVIES</button>
+      </div>
+
+      <div class="search-area">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <label for="search" hidden>Search games</label>
+        <input id="search" type="search" placeholder="Search for a game..." autocomplete="off">
+      </div>
+    </header>
+
+    <section id="gamesSection" aria-label="Game library">
+      <div class="toolbar">
+        <div class="toolbar-left" id="filters" aria-label="Filter games"></div>
+        <div class="game-count" id="gameCount" aria-live="polite">Loading games...</div>
+      </div>
+      <div class="games-grid" id="gameGrid"></div>
+    </section>
+
+    <section class="movie-panel" id="moviesSection" aria-label="Movies">
+      <div class="movie-icon">🍿</div>
+      <h2>Movie Zone is coming soon!</h2>
+      <p>Carter is setting up the movie section. Check back when the movie collection is ready.</p>
+      <span class="movie-note">MORE ENTERTAINMENT ON THE WAY</span>
+    </section>
+
+    <footer class="footer">
+      <span>MADE FOR FUN</span><span>✦</span><strong>CARTER ARCADE</strong><span>✦</span><span>FIND YOUR NEXT FAVORITE</span>
+    </footer>
+  </main>
+
+  <div class="game-modal" id="gameModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="game-window">
+      <div class="game-window-head">
+        <div>
+          <strong id="modalTitle">Now playing</strong>
+          <small>Have fun and enjoy the game!</small>
+        </div>
+        <div class="window-actions">
+          <button class="window-button" id="fullscreenButton">⛶ Fullscreen</button>
+          <button class="window-button close" id="closeButton">✕ Close</button>
+        </div>
+      </div>
+      <iframe id="gameFrame" title="Selected game" allow="fullscreen; autoplay; gamepad" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <div class="game-help">Game file location: <code id="gamePath">games/game-name/index.html</code></div>
+    </div>
+  </div>
+
+  <script>
+    /*
+      CARTER ARCADE GAME LIST
+
+      To add a real game:
+      1. Make a folder inside "games", for example: games/run-3/
+      2. Put that game's playable HTML file in the folder as index.html.
+      3. The card below already points to that location.
+
+      To use your own thumbnail image:
+      1. Put the image in assets/games/, for example assets/games/run-3.webp
+      2. Add image: "assets/games/run-3.webp" to that game's entry.
+      3. If image is blank, the colorful emoji artwork is shown instead.
+    */
+    const games = [
+      { id:"run-3", title:"Run 3", category:"Arcade", icon:"🏃", colors:["#142337","#536a83"], image:"", featured:true },
+      { id:"slope", title:"Slope", category:"Arcade", icon:"🟢", colors:["#053e32","#00a875"], image:"", featured:true },
+      { id:"bad-ice-cream", title:"Bad Ice-Cream", category:"Puzzle", icon:"🍦", colors:["#1577b5","#65d9f0"], image:"" },
+      { id:"1v1-lol", title:"1v1 LOL", category:"Action", icon:"🎯", colors:["#1265b5","#1fcbec"], image:"", featured:true },
+      { id:"moto-x3m", title:"Moto X3M", category:"Racing", icon:"🏍️", colors:["#e95c24","#f8b52b"], image:"" },
+      { id:"drift-hunters", title:"Drift Hunters", category:"Racing", icon:"🏎️", colors:["#9d2429","#252b3c"], image:"" },
+
+      { id:"retro-bowl", title:"Retro Bowl", category:"Sports", icon:"🏈", colors:["#287a4b","#a1c85a"], image:"" },
+      { id:"basketball-stars", title:"Basketball Stars", category:"Sports", icon:"🏀", colors:["#6e371e","#e49d31"], image:"" },
+      { id:"snow-rider-3d", title:"Snow Rider 3D", category:"Racing", icon:"🛷", colors:["#4b9abf","#c7efff"], image:"" },
+      { id:"subway-surfers", title:"Subway Surfers", category:"Adventure", icon:"🛹", colors:["#ef9b22","#e64d34"], image:"", featured:true },
+      { id:"tunnel-rush", title:"Tunnel Rush", category:"Arcade", icon:"🌀", colors:["#6f20bd","#e33b98"], image:"" },
+      { id:"monkey-mart", title:"Monkey Mart", category:"Simulation", icon:"🐵", colors:["#4c9c42","#e9b948"], image:"" },
+
+      { id:"geometry-dash", title:"Geometry Dash", category:"Arcade", icon:"🔶", colors:["#14528b","#15b9e8"], image:"", featured:true },
+      { id:"stickman-hook", title:"Stickman Hook", category:"Action", icon:"🪝", colors:["#c02e43","#f18b51"], image:"" },
+      { id:"smash-karts", title:"Smash Karts", category:"Racing", icon:"🏎️", colors:["#3158bd","#9e58e7"], image:"" },
+      { id:"friday-night-funkin", title:"Friday Night Funkin'", category:"Music", icon:"🎤", colors:["#7138bd","#ed4a91"], image:"" },
+      { id:"flappy-bird", title:"Flappy Bird", category:"Arcade", icon:"🐤", colors:["#379cce","#8bdc58"], image:"" },
+      { id:"space-waves", title:"Space Waves", category:"Arcade", icon:"🚀", colors:["#25166e","#a13be4"], image:"" },
+
+      { id:"eggy-car", title:"Eggy Car", category:"Racing", icon:"🥚", colors:["#e5a531","#d76c33"], image:"" },
+      { id:"crossy-road", title:"Crossy Road", category:"Adventure", icon:"🐔", colors:["#559b49","#a5cd67"], image:"" },
+      { id:"drive-mad", title:"Drive Mad", category:"Racing", icon:"🚙", colors:["#d08b21","#e8c64a"], image:"" },
+      { id:"plants-vs-zombies", title:"Plants vs. Zombies", category:"Strategy", icon:"🌻", colors:["#58a72f","#e7a52e"], image:"" },
+      { id:"strong-man-simulator", title:"Strong Man Simulator", category:"Simulation", icon:"💪", colors:["#d88126","#a53e35"], image:"" },
+      { id:"grow-a-garden", title:"Grow a Garden", category:"Simulation", icon:"🌱", colors:["#2f944b","#a6d65b"], image:"" },
+
+      { id:"steal-a-brainrot", title:"Steal a Brainrot", category:"Adventure", icon:"🧠", colors:["#5b49c9","#e64c9c"], image:"" },
+      { id:"crash-carts", title:"Crash Carts", category:"Racing", icon:"🛒", colors:["#dd7136","#436aa8"], image:"" },
+      { id:"nugget-clicker", title:"Nugget Clicker", category:"Clicker", icon:"🍗", colors:["#db8d28","#a84c2d"], image:"" },
+      { id:"cookie-clicker", title:"Cookie Clicker", category:"Clicker", icon:"🍪", colors:["#97613c","#e4ae56"], image:"" },
+      { id:"pixel-shooter", title:"Pixel Shooter", category:"Action", icon:"👾", colors:["#168c9b","#2871c4"], image:"" },
+      { id:"bitlife", title:"BitLife", category:"Simulation", icon:"🧬", colors:["#ec4827","#a92220"], image:"" },
+
+      { id:"carter-adventure", title:"Carter's Adventure", category:"Adventure", icon:"🗺️", colors:["#12618b","#6946aa"], image:"", featured:true },
+      { id:"carter-survival", title:"Carter Survival", category:"Survival", icon:"🛡️", colors:["#175a60","#354b91"], image:"" },
+      { id:"carter-fighter", title:"Carter Fighter", category:"Action", icon:"🥊", colors:["#8c315a","#4b3a91"], image:"" },
+      { id:"carter-files", title:"The Carter Files", category:"Adventure", icon:"🔎", colors:["#28516b","#3c477d"], image:"" },
+      { id:"infinite-tower", title:"Infinite Tower", category:"Action", icon:"🏰", colors:["#4a397e","#235d76"], image:"" },
+      { id:"pixel-wars", title:"Pixel Wars", category:"Action", icon:"⚔️", colors:["#7a3c57","#344b83"], image:"" },
+      { id:"last-survivor", title:"Last Survivor", category:"Survival", icon:"🌙", colors:["#24535b","#34366d"], image:"" },
+      { id:"mini-golf", title:"Mini Golf", category:"Sports", icon:"⛳", colors:["#28705e","#284d7b"], image:"" },
+      { id:"civilization", title:"Civilization", category:"Strategy", icon:"🏛️", colors:["#82603a","#3f4b73"], image:"" },
+      { id:"speedrun-trials", title:"Speedrun Trials", category:"Racing", icon:"⏱️", colors:["#27658a","#5b3d82"], image:"" },
+      { id:"portal-runner", title:"Portal Runner", category:"Puzzle", icon:"🌀", colors:["#285b86","#633b80"], image:"" }
+    ];
+
+    const grid = document.getElementById("gameGrid");
+    const search = document.getElementById("search");
+    const count = document.getElementById("gameCount");
+    const filters = document.getElementById("filters");
+    const gamesTab = document.getElementById("gamesTab");
+    const moviesTab = document.getElementById("moviesTab");
+    const gamesSection = document.getElementById("gamesSection");
+    const moviesSection = document.getElementById("moviesSection");
+    const modal = document.getElementById("gameModal");
+    const frame = document.getElementById("gameFrame");
+    let activeCategory = "All";
+
+    const categories = ["All", "Arcade", "Action", "Adventure", "Racing", "Sports", "Puzzle", "Simulation", "Strategy"];
+
+    function getFavorites() {
+      try {
+        const value = JSON.parse(localStorage.getItem("carterArcadeFavorites") || "[]");
+        return Array.isArray(value) ? value : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveFavorites(items) {
+      try { localStorage.setItem("carterArcadeFavorites", JSON.stringify(items)); } catch (error) {}
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, ch => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+      })[ch]);
+    }
+
+    function renderFilters() {
+      filters.innerHTML = categories.map(category =>
+        `<button class="filter-chip ${category === activeCategory ? "active" : ""}" type="button" data-category="${category}">${category === "All" ? "All games" : category}</button>`
+      ).join("");
+    }
+
+    function getFilteredGames() {
+      const query = search.value.trim().toLowerCase();
+      return games.filter(game => {
+        const matchesSearch = !query || `${game.title} ${game.category}`.toLowerCase().includes(query);
+        const matchesCategory = activeCategory === "All" || game.category === activeCategory;
+        return matchesSearch && matchesCategory;
+      });
+    }
+
+    function cardMarkup(game) {
+      const favorite = getFavorites().includes(game.id);
+      const artwork = game.image
+        ? `<img src="${escapeHTML(game.image)}" alt="" loading="lazy" onerror="this.remove()">`
+        : `<span class="game-emoji" aria-hidden="true">${game.icon}</span>`;
+      const tag = game.featured ? `<span class="game-label">Carter's pick</span>` : "";
+      return `
+        <article class="game-card" style="--art-a:${game.colors[0]};--art-b:${game.colors[1]}">
+          <div class="game-art">
+            ${tag}
+            ${artwork}
+            ${!game.image ? "" : `<span class="game-emoji" aria-hidden="true" style="position:absolute;opacity:0">🎮</span>`}
+            <button class="favorite ${favorite ? "saved" : ""}" type="button" data-favorite="${game.id}" aria-label="${favorite ? "Remove" : "Add"} ${escapeHTML(game.title)} ${favorite ? "from" : "to"} favorites">${favorite ? "★" : "☆"}</button>
+          </div>
+          <div class="game-name">${escapeHTML(game.title)}</div>
+          <button class="card-play" type="button" data-play="${game.id}" aria-label="Play ${escapeHTML(game.title)}"></button>
+        </article>`;
+    }
+
+    function renderGames() {
+      const visible = getFilteredGames();
+      grid.innerHTML = visible.length
+        ? visible.map(cardMarkup).join("")
+        : `<div class="empty">No games found. Try another search or category.</div>`;
+      count.textContent = `${visible.length} ${visible.length === 1 ? "game" : "games"}`;
+    }
+
+    function switchTab(which) {
+      const isGames = which === "games";
+      gamesTab.classList.toggle("active", isGames);
+      moviesTab.classList.toggle("active", !isGames);
+      gamesTab.setAttribute("aria-selected", String(isGames));
+      moviesTab.setAttribute("aria-selected", String(!isGames));
+      gamesSection.hidden = !isGames;
+      moviesSection.classList.toggle("show", !isGames);
+      search.parentElement.style.display = isGames ? "block" : "none";
+    }
+
+    function openGame(id) {
+      const game = games.find(item => item.id === id);
+      if (!game) return;
+      const path = `games/${game.id}/index.html`;
+      document.getElementById("modalTitle").textContent = game.title;
+      document.getElementById("gamePath").textContent = path;
+      frame.src = path;
+      modal.classList.add("open");
+      document.body.style.overflow = "hidden";
+      document.getElementById("closeButton").focus();
+    }
+
+    function closeGame() {
+      modal.classList.remove("open");
+      frame.src = "about:blank";
+      document.body.style.overflow = "";
+    }
+
+    filters.addEventListener("click", event => {
+      const chip = event.target.closest("[data-category]");
+      if (!chip) return;
+      activeCategory = chip.dataset.category;
+      renderFilters();
+      renderGames();
+    });
+
+    grid.addEventListener("click", event => {
+      const favoriteButton = event.target.closest("[data-favorite]");
+      if (favoriteButton) {
+        const id = favoriteButton.dataset.favorite;
+        const favorites = getFavorites();
+        saveFavorites(favorites.includes(id) ? favorites.filter(item => item !== id) : [...favorites, id]);
+        renderGames();
+        return;
+      }
+      const playButton = event.target.closest("[data-play]");
+      if (playButton) openGame(playButton.dataset.play);
+    });
+
+    search.addEventListener("input", renderGames);
+    gamesTab.addEventListener("click", () => switchTab("games"));
+    moviesTab.addEventListener("click", () => switchTab("movies"));
+    document.getElementById("closeButton").addEventListener("click", closeGame);
+    document.getElementById("fullscreenButton").addEventListener("click", () => {
+      if (frame.requestFullscreen) frame.requestFullscreen();
+    });
+    modal.addEventListener("click", event => {
+      if (event.target === modal) closeGame();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && modal.classList.contains("open")) closeGame();
+    });
+
+    renderFilters();
+    renderGames();
+  </script>
+</body>
+</html>
